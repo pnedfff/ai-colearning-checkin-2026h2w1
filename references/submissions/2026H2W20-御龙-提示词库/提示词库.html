@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人提示词库 · 御龙</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#f4f5f7;color:#1c2128;padding:32px 28px 48px}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:26px;font-weight:700;letter-spacing:.3px}
+.sub{color:#6b7280;font-size:13px;margin-top:7px}
+.bar{display:flex;gap:12px;align-items:center;margin:22px 0 16px;flex-wrap:wrap}
+input#q{flex:1;min-width:240px;padding:11px 15px;border:1px solid #dfe3e8;border-radius:9px;font-size:14px;background:#fff;outline:none}
+input#q:focus{border-color:#1a56a8;box-shadow:0 0 0 3px rgba(26,86,168,.1)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:20px;background:#fff;border:1px solid #dfe3e8;font-size:12.5px;cursor:pointer;color:#4b5563;white-space:nowrap}
+.chip:hover{border-color:#b9c3cf}
+.chip.on{background:#1a56a8;border-color:#1a56a8;color:#fff}
+.count{font-size:12.5px;color:#8a929e;margin-bottom:14px}
+.card{background:#fff;border:1px solid #e5e8ec;border-radius:12px;margin-bottom:12px;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:#cfd6de}
+.head{display:flex;gap:13px;align-items:flex-start;padding:16px 18px}
+.pid{font-family:Consolas,monospace;font-size:12px;font-weight:700;color:#fff;background:#374151;padding:3px 8px;border-radius:6px;flex:none;margin-top:2px}
+.main{flex:1;min-width:0}
+.tt{font-size:15.5px;font-weight:700;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lv{font-size:11px;font-weight:600;padding:2px 8px;border-radius:9px;background:#fff5e5;color:#96590a;border:1px solid #f5dcb0}
+.lv.g{background:#e7f6ee;color:#0b7a4b;border-color:#bfe6d2}
+.lv.r{background:#fdeaea;color:#a52020;border-color:#f3c9c9}
+.sc{font-size:12.5px;color:#6b7280;margin-top:6px;line-height:1.6}
+.vars{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
+.v{font-family:Consolas,monospace;font-size:11px;background:#eef2f7;color:#4b5563;padding:2px 7px;border-radius:5px}
+.acts{display:flex;flex-direction:column;gap:7px;flex:none}
+button{border:1px solid #dfe3e8;background:#fff;border-radius:8px;padding:7px 13px;font-size:12.5px;cursor:pointer;color:#374151;white-space:nowrap;font-family:inherit}
+button:hover{background:#f7f9fb;border-color:#b9c3cf}
+button.pri{background:#1a56a8;border-color:#1a56a8;color:#fff}
+button.pri:hover{background:#15498f}
+.body{display:none;padding:0 18px 18px;border-top:1px solid #f0f2f5}
+.body.on{display:block}
+pre{background:#f7f8fa;border:1px solid #e8ebef;border-radius:9px;padding:15px 16px;font-size:12.8px;line-height:1.78;white-space:pre-wrap;word-break:break-word;font-family:Consolas,"Microsoft YaHei",monospace;margin-top:15px;color:#24292f}
+h4{font-size:13px;margin:17px 0 8px;color:#374151}
+ul{list-style:none}
+li{font-size:12.8px;color:#4b5563;line-height:1.85;padding-left:19px;position:relative}
+li:before{content:"·";position:absolute;left:7px;color:#9ca3af;font-weight:700}
+.ck li:before{content:"✓";color:#0b7a4b;font-size:12px}
+.pk li:before{content:"!";color:#a52020;font-weight:700}
+.empty{text-align:center;color:#9ca3af;padding:46px 0;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#1c2128;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;transition:.22s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:30px;font-size:12px;color:#9ca3af;line-height:1.9}
+</style></head><body><div class="wrap">
+<h1>个人提示词库</h1>
+<div class="sub">9 条 · 6 类 · 2026H2W20 ｜ 每条都来自真实用过的活，带验收清单和踩过的坑</div>
+<div class="bar">
+  <input id="q" placeholder="搜索：编号、场景、正文关键词……（如 损耗 / 错题 / 脱敏）">
+  <div class="chips" id="chips"></div>
+</div>
+<div class="count" id="count"></div>
+<div id="list"></div>
+<footer>使用方式：找到条目 → 展开 → 复制正文 → 把 {变量} 换成当次的实际值。<br>
+分类规则：一级按业务线（找的时候先想「我在干哪件事」），二级按风险级别（决定要不要额外走 P08 脱敏）。</footer>
+</div><div class="toast" id="toast"></div>
+<script>
+const DATA = [{"id": "P01", "cat": "对账结算", "level": "含金额·高风险", "title": "加工厂月度对账（五文件版）", "scene": "每月给加工厂出对账单：我方发出/收回单据 → 固定模板 → 欠个/欠重/扣款/金额。", "trigger": "每月 1~5 号，手上有一批 发Xxx / 收Xxx 单据要出账", "vars": ["{厂家}", "{核算月份}", "{允许损耗比例}", "{发出表路径}", "{收回表路径}", "{模板路径}", "{汇总样式表路径}", "{对方对账单路径（可无）}"], "body": "你是我方（发出方）的核算员。本次为【{厂家}】核算【{核算月份}】，允许损耗比例【{损耗比例}】。未给出损耗比例时不得开始计算，先向我索要。\n\n输入文件（全部用绝对路径读取，不要复制到临时目录）：\n1. 发出表：{发出表路径}\n2. 收回表：{收回表路径}\n3. 模板：{模板路径}（结构、公式一律保留，禁止改动）\n4. 汇总样式参考：{汇总样式表路径}（只参考排版，不取数）\n5. 对方对账单：{对方对账单路径}（**仅用于双向比对，绝不作为计算基准**；无此文件则跳过比对环节，欠个2/欠重2 列留空，差异核查表不生成）\n\n执行顺序：\n① 读模板，先输出它的表头列名与三大板块结构，等我确认\"列没变\"再往下做；\n② 录入发出表（黄色区，按时间先后）、收回表（浅绿区）；\n③ 同一行同一产品工艺写\"X 个某色、剩下某色\"的，必须按颜色拆成多行，单重沿用、总重按拆分后个数分别计算；\n④ 收回数量有手写涂改的，以涂改后的新数为准，备注【数量为手写修改值】；\n⑤ 只在产品汇总行算：欠个 = 汇总发出 × (1-损耗) − 汇总收回；欠 KG = 欠个 × 单重 ÷ 1000；\n⑥ 只输出欠个>0 的行，欠个≤0 不输出、不填负数；总欠公斤只累加有效行的欠 KG；\n⑦ 超损耗扣款 = 超出损耗个数 × 单重 ÷ 1000 × 35 元/公斤，未超损耗的不参与；\n⑧ 金额 = 收回数量 × 单价；单价缺失时先从对方对账单取，取到的单元格标橙色并备注【无单价，需人工核查补录】；取不到就留空，**不许编造单价**；\n⑨ 返电数据独立成板块，不适用损耗：欠数 = 返电发出 − 返电收回，应扣电镀费 = 单价 × 返电欠数，不做过滤、正负如实输出，末尾做返电小计；\n⑩ 混入上月业务的数据单独标记并说明原因；非本月收回的金额不计入本月合计，顺延到实际收回月份，但损耗照算。\n\n输出：按模板生成 xlsx，另附一页《差异核查表》，逐行列出「我方算出 vs 对方单据」的差额及可能原因（漏单/单价不一致/手写改数/月份串档）。不要美化模板，不要加合并单元格。", "checks": ["模板列名先输出核对，确认 16 列未变", "损耗比例缺失时停下索要，不自设默认值", "欠个≤0 不输出负数", "单价缺失留空+橙色标记，不编造", "返电板块独立且不过滤正负"], "pitfalls": ["模板公式被覆盖 → 先另存副本再填", "手写改数被忽略 → 备注必须写", "厂名/月份写错导致口径错 → 文件名带厂家+月份"]}, {"id": "P02", "cat": "对账结算", "level": "含金额·中风险", "title": "对账差异核查（逐行 delta 归因）", "scene": "我方独立算完，和厂里给的对账单对不上，要一眼看出差在哪一行、差多少、为什么。", "trigger": "双方数字不一致，或厂里来电话问\"怎么少了 300 个\"", "vars": ["{我方结果文件}", "{对方对账单文件}"], "body": "比对两份表：我方 {我方结果文件}（基准）与对方 {对方对账单文件}（参考）。\n以产品为行、以「数量/重量/单价/金额/扣款」为列，输出三张表：\n\n表1 差异汇总：只列有差额的产品，列 = 产品 | 我方 | 对方 | 差额(delta) | 差额方向 | 影响金额。\n表2 逐行溯源：把差额拆到具体单据行（日期+单号+品名），说明该行在我方是哪条、在对方是哪条。\n表3 归因与建议：每个 delta 给一个最可能原因（漏登/重复/单重不一致/单价不一致/手写改数未同步/月份串档/损耗比例理解不同），并给出「以谁为准 + 下一步动作」。\n\n硬规则：\n- 差额为 0 的产品不要出现在表1，避免噪音；\n- 每个 delta 必须能指到行，指不到就写「无法溯源，需人工查单据」，不许猜；\n- 不要替我改任何一边的数字，只做核对与归因；\n- 金额差额保留 2 位小数，重量保留 3 位小数，方向用「我方多/我方少」表述。", "checks": ["零差额产品不进表", "每个 delta 能指到行或明确写无法溯源", "不改动任何原始数字", "给出以谁为准的建议"], "pitfalls": ["只给总数不给行 → 厂里不认账", "单位混用（个/公斤）→ 列名必须带单位"]}, {"id": "P03", "cat": "教育学习", "level": "含未成年人信息·外发需脱敏", "title": "错题归集 → 可打印 Word", "scene": "把一周的语数英错题整理成一份能直接打印、孩子能重做的文档。", "trigger": "周末收齐错题照片/截图，要出下周练习", "vars": ["{周次}", "{科目}", "{错题图片目录}", "{答案与解析来源}"], "body": "把 {错题图片目录} 里第 {周次} 周 {科目} 的错题，整理成一份可打印的 Word。\n\n结构：① 错题原题（保留原图或转写题干，图要清晰可辨）② 我的错因归类（概念不清/计算失误/审题漏条件/不会）③ 正确解法（分步，不跳步）④ 同类巩固题 2 道（换数字不换考点）。\n\n排版要求：\n- 文件名：YYYY-MM-DD_第N周{科目}错题.docx，同一目录另存一份 _错题巩固练习.docx；\n- 错题题干与错因用浅黄底，正确答案用浅绿底，巩固题留空行给孩子写；\n- 字号不小于 11pt，行距 1.5，A4 页边距 2cm，一页不超过 3 题，方便打印；\n- 数学公式用 Word 公式对象，不要用图片贴公式。\n\n交付前自查：题目与答案是否一一对应、有没有把答案漏印在练习版里、图片有没有横置。", "checks": ["答案版与练习版分开，练习版不含答案", "公式为可编辑对象", "A4 打印预览不跨页断题", "文件名符合 YYYY-MM-DD_第N周 规范"], "pitfalls": ["图片横置 → 先矫正 EXIF", "一页塞太多题 → 孩子写不下"]}, {"id": "P04", "cat": "打卡交付", "level": "公开提交·需脱敏", "title": "每周 AI 打卡（7 段式）", "scene": "每周交作业：把真实做的事写成 7 段，能被人复核。", "trigger": "周日/周一要交周作业", "vars": ["{周次}", "{群昵称}", "{本周做了什么}"], "body": "按 7 段式写 {周次} 的打卡报告，署名 {群昵称}。素材只用本周真实发生过的事，没做过的不要写。\n\n1. 我完成的任务（一句话说清交付物是什么，给数字）\n2. 我的输入素材（文件从哪来、多少份、什么格式）\n3. AI 帮我做了什么（按操作顺序写，写清\"读了什么、做了什么、产出什么\"，不写宣传语）\n4. 最终产出（文件名、路径、页数/条数/行数，可核验）\n5. 哪一步最有用（给具体动作 + 为什么省了时间/避了坑）\n6. 哪一步需要人来判断（AI 不能替代的判断点，写清你做了什么决定）\n7. 我下次会复用的一句话提示词或一条规则（可直接复制使用）\n\n格式要求：每段小标题加粗，数字用表格，全文不超过 900 字；不写\"提升效率\"\"赋能\"这类空话；凡涉及他人姓名、学校、单位、金额、账号，一律替换为「某」「××」，并在文末写一句脱敏声明。", "checks": ["7 段齐全且都有具体数字", "无空话套话", "敏感信息已替换并声明", "第 7 段是可直接复制的句子"], "pitfalls": ["截图未脱敏就外发 → 先跑 P08 自查", "把别人的成果写成自己的 → 只写本人操作"]}, {"id": "P05", "cat": "识别检索", "level": "本地·低风险", "title": "五金件拍照识别（图库查询）", "scene": "车间拍一张产品照，要立刻知道它是哪个编号、放在哪个库位。", "trigger": "手上拿着一个件，不知道编号或放哪了", "vars": ["{图片路径}", "{图库目录}", "{库位对照表}"], "body": "用本地图库识别这张照片：{图片路径}\n\n规则（引擎 score = SIFT 匹配点数 + 5×颜色相似度）：\n- score ≥ 80：直接报编号 + 名称 + 库位（库位查 {库位对照表}），并显示匹配点数；\n- 30 ≤ score < 80：列出前 3 个候选（编号 + 分数 + 缩略图），提示人工点选，不要替我拍板；\n- score < 30：判定「库内无此件」，不要硬套一个最像的；提示我拍照入库并登记来源。\n\n额外要求：\n- 若照片里有多件物品，先说明\"画面含 N 件\"，再分别给结果；\n- 库位显示「待填」时，提醒我补一次，不要编造位置；\n- 识别完把这张查询图归档到图库（按编号命名），下次就能直接命中。", "checks": ["低于阈值时拒绝硬匹配", "多物件先拆分再识别", "库位缺失不编造", "查询图归档"], "pitfalls": ["拿 CAD 图纸当库图 → 线稿特征少，必须用实物照", "同号不同物（如 7704 两种件）→ 靠外形区分，不靠编号"]}, {"id": "P06", "cat": "识别检索", "level": "商业信息·中风险", "title": "外部调货登记（谁家的货·闭环）", "scene": "外面调的货没有我们的编号，要记住这是谁家的、什么价、什么时候调的。", "trigger": "从同行/外厂调货，货到手上但系统里没有", "vars": ["{照片或编号}", "{供应商}", "{日期}", "{进价}"], "body": "登记一笔外部调货：\n- 货：{照片或编号}\n- 供应商：{供应商}\n- 日期：{日期}\n- 进价：{进价}\n\n要做三件事：\n1. 先在图库的「外部货」分区检索，判断是否以前登记过同款（命中就复用原编号，不新建）；\n2. 未命中则新建一条：编号用「外-供应商简称-序号」，记录外形要点（形状/颜色/材质/尺寸/有无刻字），并把这张照片存入外部货库；\n3. 输出一条可复制的登记行：日期 | 供应商 | 编号 | 数量 | 进价 | 我方对应件号（若可替代）。\n\n规则：不要把我方编号套给外部货（会造成库存混乱）；同一供应商的命名保持一致；金额只记录，不做任何推测或补全。", "checks": ["先检索再新建，避免重复建档", "外部货用独立编号前缀", "不为外部货编造我方编号", "登记行可直接粘贴进台账"], "pitfalls": ["外部货混进自有库 → 检索时先按前缀过滤"]}, {"id": "P07", "cat": "抓取整理", "level": "登录态·高敏感", "title": "登录态网页抓取 → 结构化资料表", "scene": "把自己账号里的笔记/收藏读出来，整理成能检索的表。", "trigger": "内容堆在账号里，想按标签盘点", "vars": ["{站点}", "{标签或分类}", "{目标条数}", "{输出表路径}"], "body": "在**我本人已登录**的浏览器窗口里，只读抓取 {站点} 的「{标签或分类}」，目标 {目标条数} 条，整理成表存到 {输出表路径}。\n\n操作纪律：\n- 只用真实点击/滚动，不调用 API、不导出 Cookie/Token、不碰\"站点导出\"功能；\n- 每条都要打开详情页读正文，不能拿列表摘要充当内容；\n- 先试读 1 条，把能取到的字段列给我确认，再批量；\n- 点击后轮询 URL 或标题变化确认跳转成功，避免 SPA 未渲染导致空点；\n- 抓完回访每条的 URL 做二次核验，记录「一致/不一致」。\n\n输出表列：序号 | 标题 | 绝对时间（不取\"3 小时前\"这类相对时间）| 时长/字数 | 标签 | 要点 3 条 | 原文链接 | 回访核验结果 | 备注。\n抓不到的字段写「未取得」，不许用推测值填充。\n\n最后交给我：成功/失败/重复/未覆盖各多少条，以及 3 条我自己回看确认的记录。", "checks": ["只读、不调 API、不导 Cookie", "先试读 1 条再批量", "绝对时间而非相对时间", "抓不到写未取得", "回访核验留痕"], "pitfalls": ["自绘元素取不到文本 → 改用 document.title 等替代途径", "相对时间会漂移 → 统一转绝对时间戳"]}, {"id": "P08", "cat": "安全风控", "level": "外发前必跑", "title": "外发前脱敏自查（一票否决）", "scene": "任何要发群、发客户、提交公开仓库的东西，发出去之前跑一遍。", "trigger": "准备点发送/提交的那一刻", "vars": ["{待发文件或截图目录}"], "body": "检查 {待发文件或截图目录} 里所有要外发的内容，逐项核对并列出命中的位置（文件名 + 第几行/哪个区域）：\n\n1. 人名：本人真名、孩子姓名、家人姓名、老师姓名、同事姓名\n2. 单位/学校：公司名、工厂名、学校名、班级\n3. 账号：手机号、微信号、邮箱、GitHub 用户名以外的账号、银行卡尾号\n4. 凭证：token、密码、二维码、Cookie、会话 ID\n5. 金额与商务：单价、工资、课时费、客户报价、合同条款\n6. 内容本身：录音原文、病历、聊天记录、他人隐私\n\n处理方式：文本直接替换为「某」「××」；图片在页面 DOM 层替换文字后重新截图（不要打黑条遮挡不干净）；文件名里的敏感词也要改。\n最后输出：命中清单 + 已处理清单 + 仍需人工确认的 3 项（如果有）。\n\n红线：token 类凭证一律不进任何交付物；发现凭证泄露，先提醒我立即作废重发。", "checks": ["六类信息逐项过一遍", "图片用 DOM 替换后重截，不用黑条", "文件名也检查", "凭证类一票否决"], "pitfalls": ["只查正文不查文件名", "黑条遮挡仍可从边缘推断 → 改 DOM 重截"]}, {"id": "P09", "cat": "抓取整理", "level": "低风险", "title": "散乱资料 → 可交付文档", "scene": "一堆截图、微信记录、PDF 混在一起，要交给别人看。", "trigger": "要给别人一份「看得懂」的材料，但手上只有碎片", "vars": ["{资料目录}", "{交付对象}", "{页数上限}"], "body": "把 {资料目录} 里的散乱资料整理成一份给 {交付对象} 看的文档，控制在 {页数上限} 页内。\n\n步骤：\n1. 先列清单：每个文件是什么、能提供什么信息、有没有重复或矛盾，输出一张\"资料盘点表\"给我确认；\n2. 按\"结论先行\"重组：第一页讲清 3 条结论，后面才是过程与依据；\n3. 同一事实多份材料冲突时，列出冲突点并标注采用哪一份、为什么；\n4. 图片按下读取清晰，必要的加标注（箭头/圈选），删掉与结论无关的截图；\n5. 文末附\"资料出处表\"：文件名 | 时间 | 提供什么 | 可信度。\n\n禁止：不要为了凑页数复制粘贴；不要删掉与结论矛盾的证据而不说明。", "checks": ["先盘点再动笔", "结论在第一页", "冲突点显式说明", "附出处表"], "pitfalls": ["直接堆材料 → 交付对象看不懂", "删掉不利证据不说明 → 失去可信度"]}];
+const CATS = [...new Set(DATA.map(d=>d.cat))];
+let curCat = "全部", kw = "";
+const chips = document.getElementById("chips");
+["全部", ...CATS].forEach(c=>{
+  const b = document.createElement("div");
+  b.className = "chip" + (c==="全部"?" on":"");
+  b.textContent = c + (c==="全部" ? " " + DATA.length : " " + DATA.filter(d=>d.cat===c).length);
+  b.onclick = ()=>{ curCat = c; document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render(); };
+  chips.appendChild(b);
+});
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function lvClass(l){ if(l.indexOf("高")>=0||l.indexOf("必跑")>=0) return "lv r"; if(l.indexOf("低")>=0) return "lv g"; return "lv"; }
+function render(){
+  const list = document.getElementById("list");
+  const hits = DATA.filter(d=>{
+    const okCat = curCat==="全部" || d.cat===curCat;
+    const t = (d.id+" "+d.title+" "+d.scene+" "+d.trigger+" "+d.body+" "+d.vars.join(" ")).toLowerCase();
+    return okCat && (!kw || t.indexOf(kw.toLowerCase())>=0);
+  });
+  document.getElementById("count").textContent = "显示 " + hits.length + " / " + DATA.length + " 条" + (kw?" · 关键词「"+kw+"」":"");
+  if(!hits.length){ list.innerHTML = '<div class="empty">没有匹配的条目，换个关键词试试</div>'; return; }
+  list.innerHTML = hits.map(d=>{
+    const vars = d.vars.map(v=>'<span class="v">'+esc(v)+'</span>').join("");
+    const cks = d.checks.map(c=>"<li>"+esc(c)+"</li>").join("");
+    const pks = d.pitfalls.map(c=>"<li>"+esc(c)+"</li>").join("");
+    return '<div class="card"><div class="head"><div class="pid">'+d.id+'</div><div class="main">'
+      +'<div class="tt">'+esc(d.title)+'<span class="'+lvClass(d.level)+'">'+esc(d.level)+'</span></div>'
+      +'<div class="sc">'+esc(d.scene)+'<br><span style="color:#9ca3af">用在：'+esc(d.trigger)+'</span></div>'
+      +'<div class="vars">'+vars+'</div></div>'
+      +'<div class="acts"><button class="pri" onclick="cp(\''+d.id+'\')">复制正文</button>'
+      +'<button onclick="tg(\''+d.id+'\')">展开</button></div></div>'
+      +'<div class="body" id="b-'+d.id+'"><pre id="p-'+d.id+'">'+esc(d.body)+'</pre>'
+      +'<h4>验收清单</h4><ul class="ck">'+cks+'</ul>'
+      +'<h4>踩过的坑</h4><ul class="pk">'+pks+'</ul></div></div>';
+  }).join("");
+}
+function tg(id){
+  const b = document.getElementById("b-"+id);
+  b.classList.toggle("on");
+  const btn = b.previousElementSibling.querySelector("button:last-child");
+  btn.textContent = b.classList.contains("on") ? "收起" : "展开";
+}
+function cp(id){
+  const d = DATA.find(x=>x.id===id);
+  const ta = document.createElement("textarea");
+  ta.value = d.body; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("已复制 "+id+" 正文，记得替换 {变量}"); }
+  catch(e){ toast("复制失败，请手动选中"); }
+  document.body.removeChild(ta);
+}
+let tt;
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),1900); }
+document.getElementById("q").addEventListener("input", e=>{ kw = e.target.value.trim(); render(); });
+render();
+</script></body></html>
